@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="VERIX Network API: check a Discord user ID against evidence-backed reports from your own bot or server.">
+<title>VERIX Network API — Developers</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dev.css">
+<script src="developers.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="wordmark" href="index.html" aria-label="VERIX home">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </span>
+    VERIX
+  </a>
+  <nav class="site-nav" aria-label="VERIX pages">
+    <a href="index.html">Check</a>
+    <a href="report.html">Report</a>
+    <a href="appeal.html">Appeal</a>
+    <a href="developers.html" aria-current="page" class="nav-active">Developers</a>
+  </nav>
+  <div class="header-right">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="theme-label">Dark</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero dev-hero">
+    <span class="status-pill"><span class="dot" aria-hidden="true"></span> v1 live &mdash; lookup open, no key needed</span>
+    <h1>VERIX Network API</h1>
+    <p class="lede">Check a Discord ID against <strong>evidence-backed reports</strong> before you trust them &mdash; from your own bot or server. One exact ID in, one plain verdict out: <strong>flagged</strong> with linked evidence, or <strong>no reports</strong>. No username guesses, no verdict percentages.</p>
+    <div class="hero-actions">
+      <a class="btn-black" href="mailto:gomanis@muse.ai?subject=VERIX%20Network%20API%20key%20request">Request an API key</a>
+      <a class="btn-outline" href="#rules">Read the network rules</a>
+    </div>
+    <p class="hero-note">The public <code>/api/v1</code> lookup is live. Report and appeal intake are live too; every report is human-reviewed before anything is flagged.</p>
+  </div>
+
+  <section class="block" aria-labelledby="lookup-heading">
+    <div class="section-head">
+      <h2 id="lookup-heading">Lookup endpoint</h2>
+      <p>One endpoint does the job. Send the 17&ndash;19 digit Discord user ID; get back the verdict, the flags behind it, and when the account was created.</p>
+    </div>
+    <div class="card endpoint-card">
+      <div class="endpoint-row">
+        <span class="method-pill">GET</span>
+        <code class="endpoint-url" id="endpoint-url">https://verix-lol-7097.vercel.app/api/v1/lookup?id={discord_id}</code>
+        <button class="copy-btn" type="button" data-copy-target="endpoint-url">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          <span class="copy-label">Copy</span>
+        </button>
+      </div>
+      <p><strong>Live now:</strong> <code>GET /api/v1/lookup?id={discord_id}</code> and batch <code>POST /api/v1/lookup</code> with <code>{"ids":[...]}</code> (max 100). No key needed for lookup in v1; rate limit 60/min per IP.</p>
+      <p>With a key, requests will carry it in a header (proposed for v1): <code>Authorization: Bearer YOUR_KEY</code>. Keep the key server-side &mdash; never ship it in a client or a public repo.</p>
+    </div>
+
+    <div class="grid2 response-grid">
+      <div class="card code-card">
+        <div class="code-head">
+          <h3>Response &mdash; flagged</h3>
+          <button class="copy-btn" type="button" data-copy-target="resp-flagged">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            <span class="copy-label">Copy</span>
+          </button>
+        </div>
+        <pre class="code-block" id="resp-flagged">{
+  "discord_id": "111111111111111111",
+  "verdict": "flagged",
+  "flags": [
+    {
+      "source": "VERIX Network report",
+      "category": "impersonation-scam",
+      "date": "2026-12-01",
+      "evidence_url": "https://example.com/e/123"
+    }
+  ],
+  "account_created": "2025-03-14T00:00:00Z",
+  "notes": [
+    "Flagged by VERIX Network. Show the evidence link and let a mod decide."
+  ]
+}</pre>
+        <p class="code-note">Example only &mdash; the ID, source, and evidence link above are placeholders, not a real report.</p>
+      </div>
+
+      <div class="card code-card">
+        <div class="code-head">
+          <h3>Response &mdash; no reports</h3>
+          <button class="copy-btn" type="button" data-copy-target="resp-clear">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            <span class="copy-label">Copy</span>
+          </button>
+        </div>
+        <pre class="code-block" id="resp-clear">{
+  "discord_id": "222222222222222222",
+  "verdict": "no_reports",
+  "flags": [],
+  "account_created": "2021-06-02T00:00:00Z",
+  "notes": [
+    "No reports found is not a guarantee. A scammer on a fresh account will not be listed yet."
+  ]
+}</pre>
+        <p class="code-note"><strong>Not a guarantee.</strong> &ldquo;No reports&rdquo; only means this exact ID isn&rsquo;t in the sources VERIX checks. Never present it to your users as &ldquo;safe&rdquo; or &ldquo;verified&rdquo;.</p>
+      </div>
+    </div>
+
+    <div class="card field-card">
+      <h3>Reading the response</h3>
+      <ul>
+        <li><code>verdict</code> is <code>flagged</code> or <code>no_reports</code> &mdash; nothing in between, no score to threshold on.</li>
+        <li>Every entry in <code>flags</code> names its <code>source</code>, <code>category</code>, and <code>date</code>, and links <code>evidence_url</code> so a human can judge it. No evidence, no flag.</li>
+        <li><code>account_created</code> is read from the ID itself. A very new account plus a money request is its own warning sign, flag or not.</li>
+        <li><code>notes</code> carries plain-language guidance you can show as-is.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="rules" aria-labelledby="rules-heading">
+    <div class="section-head">
+      <h2 id="rules-heading">Rules for integrators</h2>
+      <p>The network only works if every member treats a flag as evidence to review &mdash; not a sentence. Using the API means agreeing to these.</p>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <span class="chip chip-sky" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg>
+        </span>
+        <h3>Attribute every flag</h3>
+        <p>Show <strong>&ldquo;Flagged by VERIX Network&rdquo;</strong> with the evidence link wherever you surface a verdict, so the person can see why and appeal it.</p>
+      </div>
+      <div class="card">
+        <span class="chip chip-peach" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>
+        </span>
+        <h3>No auto-ban on VERIX alone</h3>
+        <p>Never ban, kick, or block someone <strong>solely</strong> because VERIX flagged them. A human or mod reviews the evidence and makes the call for your server.</p>
+      </div>
+      <div class="card">
+        <span class="chip chip-butter" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.5 17c.7-1.6 2-2.4 3.5-2.4s2.8.8 3.5 2.4"/><path d="M15 9.5h4M15 13h4"/></svg>
+        </span>
+        <h3>IDs only, never usernames</h3>
+        <p>Never display or act on a username-only match. Names get copied to impersonate people &mdash; only an exact ID match counts.</p>
+      </div>
+      <div class="card">
+        <span class="chip chip-mint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>
+        </span>
+        <h3>Respect removals &amp; appeals</h3>
+        <p>Flags can be appealed and removed. <strong>Don&rsquo;t cache a verdict for more than 1 hour</strong> &mdash; recheck before you act, so a cleared person stops being flagged everywhere.</p>
+      </div>
+      <div class="card">
+        <span class="chip chip-sky" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-13"/><path d="M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8"/></svg>
+        </span>
+        <h3>Don&rsquo;t copy the database</h3>
+        <p>No bulk-scraping, mirroring, or redistributing the flagged list. Query per ID when you need it &mdash; that&rsquo;s what keeps removals and appeals meaningful.</p>
+      </div>
+      <div class="card">
+        <span class="chip chip-peach" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>
+        </span>
+        <h3>Keep bystanders blurred</h3>
+        <p>Innocent people who appear in evidence screenshots stay blurred. If you re-share evidence, their names, avatars, and messages stay hidden.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="join-heading">
+    <div class="section-head">
+      <h2 id="join-heading">Joining the network</h2>
+      <p>VERIX is building its own flagged-account network that other bots and servers can query. In v1 preview, joining is a short conversation, not a signup form.</p>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <span class="chip chip-butter" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+        </span>
+        <p class="step-num">Step 1</p>
+        <h3>Request a key</h3>
+        <p>Email <a href="mailto:gomanis@muse.ai?subject=VERIX%20Network%20API%20key%20request"><strong>gomanis@muse.ai</strong></a> with your server or bot name, what you&rsquo;ll check IDs for, and roughly how many lookups you expect. That address is the v1 contact while keys are issued by hand.</p>
+      </div>
+      <div class="card">
+        <span class="chip chip-mint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3"/><path d="M16.5 6.5l3 3"/></svg>
+        </span>
+        <p class="step-num">Step 2</p>
+        <h3>What you get</h3>
+        <p>An API key for <strong>ID lookups</strong> against the network, plus <strong>report submission</strong> so your server can send flagged accounts back in. Both run under the integrator rules above.</p>
+      </div>
+      <div class="card">
+        <span class="chip chip-sky" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg>
+        </span>
+        <p class="step-num">Step 3</p>
+        <h3>Contribute reports back</h3>
+        <p>Reports need the exact Discord ID and <strong>evidence a human can open</strong>. Every submission is human-reviewed before it flags anyone &mdash; no evidence, no entry, ever.</p>
+      </div>
+    </div>
+
+    <div class="card rate-card">
+      <div class="rate-main">
+        <p class="stat">60<span class="stat-unit"> lookups / min / key</span></p>
+        <p class="stat-label">Proposed rate limit for v1 &mdash; enough to check members as they join or before a trade, not enough to scrape the network. Need more for a real use case? Say so in your key request.</p>
+      </div>
+      <a class="btn-black" href="mailto:gomanis@muse.ai?subject=VERIX%20Network%20API%20key%20request">Request an API key</a>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="errors-heading">
+    <div class="section-head">
+      <h2 id="errors-heading">Errors</h2>
+      <p>Proposed v1 error shape &mdash; a status, a short code, and guidance you can show your users. An error is never a verdict: don&rsquo;t treat one as flagged or clear.</p>
+    </div>
+    <div class="card table-card">
+      <div class="table-scroll">
+        <table class="error-table">
+          <thead>
+            <tr><th scope="col">Status</th><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">What to do</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="status-code">400</span></td>
+              <td><code>invalid_id</code></td>
+              <td>That isn&rsquo;t a valid Discord ID &mdash; IDs are 17&ndash;19 digits.</td>
+              <td>Ask for the copied user ID and retry. Don&rsquo;t guess or pad the number.</td>
+            </tr>
+            <tr>
+              <td><span class="status-code">401</span></td>
+              <td><code>unauthorized</code></td>
+              <td>Missing or bad API key.</td>
+              <td>Check the Authorization header server-side. If the key was revoked, request a new one.</td>
+            </tr>
+            <tr>
+              <td><span class="status-code">404</span></td>
+              <td><code>need_id</code></td>
+              <td>We got a username (or similar) instead of an ID, so there&rsquo;s nothing safe to look up.</td>
+              <td>Show the user how to copy an ID: Settings &rarr; Advanced &rarr; Developer Mode, then right-click &rarr; Copy User ID. Never fall back to matching the name.</td>
+            </tr>
+            <tr>
+              <td><span class="status-code">429</span></td>
+              <td><code>rate_limited</code></td>
+              <td>Over the proposed 60 lookups/min for your key.</td>
+              <td>Back off and retry after a minute. Cache verdicts up to 1 hour instead of re-querying the same ID.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>VERIX &mdash; check the ID, not the name. No reports found is never a guarantee.</p>
+  <p><a href="index.html">Check</a> &middot; <a href="report.html">Report</a> &middot; <a href="appeal.html">Appeal</a> &middot; <a href="developers.html">Developers</a></p>
+</footer>
+
+</body>
+</html>

@@ -20,6 +20,14 @@ First product: a Discord bot. Long-term: a wider threat intelligence network.
 
 Risk levels 0–3 are risk classifications, not criminality scores. A suspicious link does not make its sender a scammer.
 
+## v0.2.0 — the bot actually works now
+- Bot reads server messages and warns in-channel at risk 2+, alerts a mod channel at risk 3 (never bans/deletes/accuses)
+- Commands: `!verix check <text>`, `!verix stats`, `!verix ping`, `!verix help`
+- Detection catches bare domains (`steamcommunity.ru/login`), lookalikes (`disc0rd-login.com`),
+  `@`-destination tricks, shorteners, raw IPs, punycode, mass-ping + link;
+  official domains (discord.com, steamcommunity.com, ...) are never flagged
+- Detections recorded locally in SQLite; 15 tests
+
 ## Quickstart
 ```bash
 python3 -m venv .venv && source .venv/bin/activate

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Appeal a VERIX listing. Appeals are reviewed against the evidence; credible claims suppress the listing while reviewed.">
+<title>VERIX — Appeal a listing</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="forms.css">
+<script src="appeal.js"></script>
+</head>
+<body>
+
+<header>
+  <a class="wordmark" href="index.html" aria-label="VERIX home">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </span>
+    VERIX
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="index.html">Check</a>
+    <a href="report.html">Report</a>
+    <a href="appeal.html" aria-current="page">Appeal</a>
+    <a href="developers.html">Developers</a>
+  </nav>
+  <div class="header-right">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="theme-label">Dark</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="page-head">
+    <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Reviewed against the evidence &middot; decision target 14 days</span>
+    <h1>Wrongly listed? Appeal</h1>
+    <p class="lede">If your account is listed and it shouldn&rsquo;t be &mdash; it wasn&rsquo;t you, or your account was compromised &mdash; tell us here. <strong>Appeals are reviewed against the evidence.</strong></p>
+  </div>
+
+  <div class="key-strip" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.4" r="0.6" fill="currentColor"/></svg>
+    <p><strong>Credible &ldquo;not me&rdquo; or compromised-account claims suppress the listing while they&rsquo;re reviewed</strong>, so you&rsquo;re not left flagged during the wait.</p>
+  </div>
+
+  <div class="form-layout">
+    <div class="form-card">
+      <form id="appeal-form" novalidate>
+
+        <div class="form-field">
+          <label for="discord-id">Your Discord user ID <span class="req" aria-hidden="true">*</span></label>
+          <p class="field-hint" id="discord-id-hint">17&ndash;19 digits. In Discord: Settings &rarr; Advanced &rarr; Developer Mode on, then right-click your own profile &rarr; Copy User ID.</p>
+          <input type="text" id="discord-id" name="discord_id" inputmode="numeric" autocomplete="off" spellcheck="false"
+                 placeholder="17–19 digits" required aria-required="true"
+                 aria-describedby="discord-id-hint discord-id-error">
+          <p class="field-error" id="discord-id-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="case-id">Case ID <span class="opt-tag">Optional</span></label>
+          <p class="field-hint" id="case-id-hint">If the listing or a previous message gave you a case ID, add it &mdash; it helps us find the right entry faster.</p>
+          <input type="text" id="case-id" name="case_id" autocomplete="off" spellcheck="false"
+                 placeholder="e.g. VRX-1234" aria-describedby="case-id-hint case-id-error">
+          <p class="field-error" id="case-id-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="explanation">Why should this listing be removed? <span class="req" aria-hidden="true">*</span></label>
+          <p class="field-hint" id="explanation-hint">Plain facts, at least 40 characters. If your account was compromised, say when and what you&rsquo;ve done since (password reset, 2FA). Never paste passwords or codes.</p>
+          <textarea id="explanation" name="explanation" maxlength="4000" required aria-required="true"
+                    placeholder="Example: My account was hacked on 2 December and used to send phishing links. I recovered it, reset my password, and turned on 2FA."
+                    aria-describedby="explanation-hint explanation-error"></textarea>
+          <div class="field-foot">
+            <p class="field-error" id="explanation-error" hidden></p>
+            <span class="char-count" id="explanation-count" aria-hidden="true">0 / 4000</span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="contact">Contact for the reply <span class="req" aria-hidden="true">*</span></label>
+          <p class="field-hint" id="contact-hint">Discord username or email. Required so the team can reply with the decision or ask follow-up questions. Never shown publicly.</p>
+          <input type="text" id="contact" name="contact" autocomplete="off" spellcheck="false"
+                 placeholder="yourname or you@example.com" required aria-required="true"
+                 aria-describedby="contact-hint contact-error">
+          <p class="field-error" id="contact-error" hidden></p>
+        </div>
+
+        <div class="form-field check-wrap">
+          <label class="check-row" for="confirm">
+            <input type="checkbox" id="confirm" name="confirm_ownership" required aria-required="true" aria-describedby="confirm-error">
+            <span class="check-text"><strong>This is my account</strong>, or I&rsquo;m authorized to appeal for it, and what I&rsquo;ve written above is true.</span>
+          </label>
+          <p class="field-error" id="confirm-error" hidden></p>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-primary" id="submit-btn" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <span id="submit-label">Send appeal</span>
+          </button>
+        </div>
+        <p class="submit-note">Decision target: 14 days. We reply to the contact you gave above.</p>
+
+        <div id="form-status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+
+      </form>
+    </div>
+
+    <aside class="rules-card" aria-labelledby="appeal-how-heading">
+      <span class="chip chip-mint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      </span>
+      <h2 id="appeal-how-heading">How appeals work</h2>
+      <ul>
+        <li><strong>Reviewed against the evidence.</strong> A person re-checks the original report and what you send here.</li>
+        <li><strong>Listing suppressed while reviewed</strong> for credible &ldquo;not me&rdquo; or compromised-account claims.</li>
+        <li><strong>Decision target: 14 days.</strong> We reply to your contact either way.</li>
+        <li><strong>Removed means gone.</strong> Entries that don&rsquo;t hold up are removed and disappear from search.</li>
+      </ul>
+      <p class="rules-foot">Reporting someone else instead? Use the <a href="report.html">report page</a>.</p>
+    </aside>
+  </div>
+
+</main>
+
+<footer>
+  <p>VERIX &mdash; check the ID, not the name. No reports found is never a guarantee.</p>
+  <p>Built for safer Discord servers.</p>
+</footer>
+
+</body>
+</html>

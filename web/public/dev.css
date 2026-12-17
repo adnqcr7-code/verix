@@ -1,0 +1,119 @@
+/* VERIX developers page — page-specific styles on top of style.css tokens. */
+
+/* Header nav (lead integrates the same nav into the other pages) */
+.site-header{flex-wrap:wrap}
+.site-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.site-nav a{
+  text-decoration:none;font-size:14px;font-weight:600;color:var(--muted);
+  padding:8px 13px;border-radius:999px;border:1px solid transparent;
+}
+.site-nav a:hover{color:var(--text);background:var(--surface);border-color:var(--border)}
+.site-nav a.nav-active{background:var(--black);color:var(--on-black);border-color:var(--black)}
+
+/* Hero */
+.dev-hero h1{max-width:none}
+.status-pill{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;
+  color:var(--amber-text);background:var(--amber-bg);border:1px solid var(--amber-border);
+  border-radius:999px;padding:6px 12px;margin-bottom:20px;
+}
+.status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--amber-dot);flex:none}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn-black{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;
+  background:var(--black);color:var(--on-black);border:1px solid var(--black);
+  border-radius:999px;padding:14px 26px;font-size:15.5px;font-weight:600;
+}
+.btn-black:hover{opacity:.88}
+.btn-outline{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;
+  background:var(--surface);color:var(--text);border:1px solid var(--border-strong);
+  border-radius:999px;padding:14px 26px;font-size:15.5px;font-weight:600;
+}
+.btn-outline:hover{border-color:var(--text)}
+.hero-note{margin:18px 0 0;font-size:13.5px;color:var(--muted);max-width:68ch}
+.hero-note code{white-space:nowrap}
+
+/* Endpoint + code cards */
+.endpoint-card p strong{color:var(--text);font-weight:600}
+.endpoint-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--surface-soft);border:1px solid var(--border);
+  border-radius:16px;padding:12px 14px;margin-bottom:16px;
+}
+.method-pill{
+  background:var(--black);color:var(--on-black);border-radius:999px;
+  font-size:12px;font-weight:800;letter-spacing:.08em;padding:5px 12px;flex:none;
+}
+.endpoint-url{
+  flex:1 1 260px;min-width:0;background:none;border:none;padding:0;
+  font-size:14.5px;font-weight:600;word-break:break-all;
+}
+.copy-btn{
+  display:inline-flex;align-items:center;gap:7px;cursor:pointer;flex:none;
+  background:var(--surface);color:var(--text);border:1px solid var(--border-strong);
+  border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;
+}
+.copy-btn svg{width:14px;height:14px;flex:none}
+.copy-btn:hover{border-color:var(--text)}
+.response-grid{margin-top:14px}
+.grid2>*,.grid3>*{min-width:0}
+.code-card{display:flex;flex-direction:column;min-width:0}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.code-head h3{margin:0}
+.code-block{
+  margin:0;flex:1;overflow-x:auto;white-space:pre-wrap;word-break:break-word;
+  background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;
+  padding:16px 18px;color:var(--text);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px;line-height:1.55;
+}
+.code-note{margin-top:14px}
+.code-note strong{color:var(--text);font-weight:600}
+.field-card{margin-top:14px}
+.field-card h3{margin-top:0}
+.field-card li{margin:7px 0}
+
+/* Joining / rate limit */
+.rate-card{
+  margin-top:14px;display:flex;align-items:center;justify-content:space-between;
+  gap:22px;flex-wrap:wrap;
+}
+.rate-main{flex:1 1 340px;min-width:0}
+.rate-card .stat{margin-top:0;font-size:34px;color:var(--text)}
+.stat-unit{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--muted)}
+
+/* Errors table */
+.table-card{padding:8px 24px}
+.table-scroll{overflow-x:auto}
+.error-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}
+.error-table th{
+  text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--faint);padding:14px 14px 10px 0;
+  border-bottom:1px solid var(--border);
+}
+.error-table td{
+  vertical-align:top;color:var(--muted);padding:14px 14px 14px 0;
+  border-bottom:1px solid var(--border);
+}
+.error-table tbody tr:last-child td{border-bottom:none}
+.error-table th:last-child,.error-table td:last-child{padding-right:0}
+.status-code{font-weight:800;color:var(--text);font-size:15px}
+
+@media(max-width:720px){
+  .site-nav{order:3;width:100%}
+  .site-nav a{padding:7px 11px;font-size:13.5px}
+}
+@media(max-width:560px){
+  .hero-actions .btn-black,.hero-actions .btn-outline{width:100%}
+  .rate-card .btn-black{width:100%}
+  .table-card{padding:4px 16px}
+  .error-table{min-width:0;font-size:13px;table-layout:fixed}
+  .error-table th,.error-table td{padding-right:8px}
+  .error-table th{font-size:10px;letter-spacing:.04em}
+  .error-table th:nth-child(1),.error-table td:nth-child(1){width:48px}
+  .error-table th:nth-child(2),.error-table td:nth-child(2){width:92px}
+  .error-table code{font-size:11px;padding:1px 4px}
+  .endpoint-url{font-size:13.5px}
+  .code-block{font-size:12.5px;padding:14px}
+}

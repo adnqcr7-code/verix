@@ -1,0 +1,143 @@
+/* VERIX form pages (report / appeal) — extends style.css tokens. */
+
+/* Header nav (shared by report/appeal; lead can reuse in index) */
+.site-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.site-nav a{
+  text-decoration:none;font-size:14px;font-weight:600;color:var(--muted);
+  padding:8px 13px;border-radius:999px;border:1px solid transparent;
+}
+.site-nav a:hover{color:var(--text);background:var(--surface);border-color:var(--border)}
+.site-nav a[aria-current="page"]{color:var(--on-black);background:var(--black);border-color:var(--black)}
+@media(max-width:760px){
+  header{flex-wrap:wrap}
+  .site-nav{order:3;width:100%}
+  .site-nav a{padding:7px 11px;font-size:13.5px}
+}
+
+/* Page intro */
+.page-head{margin:14px 0 18px;padding:6px 6px 0}
+.page-head h1{max-width:22ch}
+.page-head .lede{margin-bottom:0}
+.key-strip{
+  display:flex;gap:10px;align-items:flex-start;margin:0 0 16px;
+  background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber-text);
+  border-radius:16px;padding:14px 16px;font-size:14.5px;
+}
+.key-strip svg{width:19px;height:19px;flex:none;margin-top:1px}
+.key-strip p{margin:0}
+.key-strip strong{font-weight:700}
+
+/* Two-column layout: form + rules */
+.form-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:880px){.form-layout{grid-template-columns:1fr}}
+.form-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:28px;
+  box-shadow:var(--shadow);padding:32px;
+}
+@media(max-width:560px){.form-card{padding:24px 20px;border-radius:22px}}
+.rules-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:24px;position:sticky;top:18px;
+}
+@media(max-width:880px){.rules-card{position:static}}
+.rules-card h2{font-size:18px;letter-spacing:-.01em;margin:14px 0 8px}
+.rules-card ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.rules-card li{margin:8px 0}
+.rules-card li strong{color:var(--text);font-weight:600}
+.rules-card .rules-foot{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
+
+/* Fields */
+.form-field{margin-bottom:22px}
+.form-field label{display:block;font-size:14.5px;font-weight:700;margin-bottom:6px}
+.req{color:var(--red-dot);font-weight:800}
+.opt-tag{
+  font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--muted);background:var(--surface-soft);border:1px solid var(--border);
+  border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px;
+}
+.field-hint{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+.field-hint code{font-size:12.5px}
+.form-card input[type="text"],
+.form-card input[type="url"],
+.form-card input[type="email"],
+.form-card select,
+.form-card textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--text);
+  background:var(--surface-soft);border:1px solid var(--border-strong);
+  border-radius:14px;padding:13px 16px;appearance:none;
+}
+.form-card textarea{min-height:132px;resize:vertical;line-height:1.55}
+.form-card select{
+  padding-right:42px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362625e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:16px;
+}
+.form-card input::placeholder,.form-card textarea::placeholder{color:var(--faint)}
+.form-card input:focus,.form-card select:focus,.form-card textarea:focus{border-color:var(--text)}
+.form-card [aria-invalid="true"]{border-color:var(--red-dot)}
+select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.field-foot{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+.char-count{font-size:12.5px;color:var(--faint);margin-left:auto;flex:none}
+.field-error{
+  display:flex;gap:7px;align-items:flex-start;margin:8px 0 0;
+  font-size:13.5px;font-weight:600;color:var(--red-text);
+}
+.field-error[hidden]{display:none}
+.field-error svg{width:15px;height:15px;flex:none;margin-top:2px}
+
+/* Evidence note */
+.evidence-note{
+  display:flex;gap:10px;align-items:flex-start;margin-top:10px;
+  background:var(--surface-soft);border:1px solid var(--border);
+  border-radius:14px;padding:13px 15px;font-size:13.5px;color:var(--muted);
+}
+.evidence-note svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--text)}
+.evidence-note p{margin:0}
+.evidence-note strong{color:var(--text);font-weight:600}
+
+/* Checkbox */
+.form-field label.check-row{
+  display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-weight:400;
+  background:var(--surface-soft);border:1px solid var(--border);
+  border-radius:16px;padding:16px;
+}
+.check-row:hover{border-color:var(--border-strong)}
+.check-row input[type="checkbox"]{
+  width:20px;height:20px;flex:none;margin:1px 0 0;cursor:pointer;accent-color:var(--text);
+}
+.check-row .check-text{font-size:14.5px;color:var(--muted)}
+.check-row .check-text strong{color:var(--text);font-weight:600}
+.check-wrap .field-error{margin-top:8px}
+
+/* Buttons */
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+  background:var(--black);color:var(--on-black);border:1px solid var(--black);
+  border-radius:999px;padding:15px 28px;font:inherit;font-size:16px;font-weight:600;
+}
+.btn-primary svg{width:17px;height:17px}
+.btn-primary:hover{opacity:.88}
+.btn-primary:disabled{opacity:.55;cursor:wait}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  background:var(--surface);color:var(--text);border:1px solid var(--border-strong);
+  border-radius:999px;padding:12px 20px;font:inherit;font-size:14.5px;font-weight:600;
+}
+.btn-ghost svg{width:16px;height:16px}
+.btn-ghost:hover{border-color:var(--text)}
+.btn-ghost:disabled{opacity:.55;cursor:wait}
+@media(max-width:560px){.btn-primary{width:100%;justify-content:center}}
+.submit-note{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
+
+/* Status result (reuses .verdict from style.css) */
+#form-status{margin-top:24px}
+#form-status:empty{display:none}
+#form-status:focus{outline:none}
+.status-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.case-id{
+  display:inline-block;margin-top:12px;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:12px;padding:10px 14px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;font-weight:600;
+  word-break:break-all;
+}

@@ -11,5 +11,8 @@ RESPONSE = {0: "No action", 1: "Quiet monitoring", 2: "User warning", 3: "Modera
 def explain(level: int, findings: list[dict]) -> str:
     if level == 0:
         return "No known indicators found."
-    reasons = "; ".join(f["detail"] for f in findings)
-    return f"Risk level {level} ({RESPONSE[level]}): {reasons}."
+    shown = findings[:6]
+    reasons = "; ".join(f["detail"] for f in shown)
+    if len(findings) > len(shown):
+        reasons += f"; +{len(findings) - len(shown)} more indicator(s)"
+    return f"Risk level {level} ({RESPONSE[level]}): {reasons}."[:1000]
