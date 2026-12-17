@@ -5,7 +5,7 @@
 "use strict";
 const crypto = require("crypto");
 const { classify, loadFeed } = require("../lib/detect");
-const { search } = require("../lib/registry");
+const { searchLive } = require("../lib/registry");
 const { apiHeaders, rateLimit, clientIp, escapeDiscord } = require("../lib/security");
 
 const MAX_BODY = 65536;
@@ -99,23 +99,35 @@ module.exports = async (req, res) => {
     };
     if (name === "ping") return reply(res, "VERIX is watching. Risk levels are about messages, not people.");
     if (name === "check") {
+      if (!String(opt("text") || "").trim()) return reply(res, "Provide a message or link to check.", true);
       // Budget the feed fetch: Discord drops interactions not acked in ~3s,
       // and a cold instance fetching both lists can take ~2s. Classify with
       // whatever is loaded after 1.2s (phrase rules always run; the feed
       // finishes in the background for the next request).
       await Promise.race([loadFeed(), new Promise(r => setTimeout(r, 1200))]);
-      const r = classify(String(opt("text") || "").slice(0, 2000));
-      const reasons = r.findings.map(f => escapeDiscord(f.detail, 200)).join("; ") || "no known indicators";
-      return reply(res, `Risk **${r.level}/3** — ${reasons}.`);
+      const text = String(opt("text") || "").slice(0, 2000);
+      const { analyze } = await import("../public/engine.mjs");
+      const scan = analyze(text);
+      const r = classify(text);
+      const level = Math.max(r.level, scan.score >= 70 ? 3 : scan.score >= 30 ? 2 : scan.score ? 1 : 0);
+      const reasons = [...r.findings.map(f => f.detail), ...scan.signals].slice(0, 7)
+        .map(reason => escapeDiscord(reason, 200)).join("; ") || "no known indicators";
+      const scope = r.feedAvailable ? "" : " Domain feed unavailable, local rules only.";
+      return reply(res, `Risk **${level}/3** — ${reasons}.${scope} This is not a safety guarantee.`, true);
     }
     if (name === "checkuser") {
       const target = opt("user") || opt("id") || "";
-      const r = search(String(target).slice(0, 100));
+      const r = await Promise.race([
+        searchLive(String(target)),
+        new Promise(resolve => setTimeout(() => resolve({ verdict: "unavailable" }), 1750)),
+      ]);
+      if (r.verdict === "unavailable")
+        return reply(res, "Registry unavailable. We could not check this ID. Please try again later.", true);
       // Ephemeral: a flag check is for the person asking, not a public
       // accusation broadcast to the channel.
       if (r.verdict === "flagged")
         return reply(res, `🚩 **Flagged** — ${r.flags.map(f =>
-          `${escapeDiscord(f.reason)} (source: ${escapeDiscord(f.source, 100)}, ${escapeDiscord(f.date, 20)})`).join("; ")}`, true);
+          `${escapeDiscord(f.reason)} (source: ${escapeDiscord(f.source, 100)}, ${escapeDiscord(f.date, 20)})`).join("; ")}${r.notes ? " Appeal pending." : ""}`, true);
       if (r.verdict === "need_id")
         return reply(res, "Search by Discord user ID — usernames can be copied. Developer Mode → right-click user → Copy User ID.", true);
       return reply(res, `No reports found for that ID${r.account_created ? ` (account created ${r.account_created})` : ""}. Not a guarantee — stay careful with links and DMs.`, true);

@@ -1,12 +1,11 @@
 // VERIX developers page: theme (same contract as index/app.js) + copy buttons.
 // All text moves through textContent only.
 
-// Set theme before paint: saved choice wins, otherwise system preference.
+// Set theme before paint: saved choice wins, otherwise dark.
 (function(){
   var saved = null;
   try { saved = localStorage.getItem("verix-theme"); } catch(e) {}
-  var dark = saved ? saved === "dark"
-    : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var dark = saved !== "light";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
 })();
 

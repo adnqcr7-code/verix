@@ -1,10 +1,9 @@
 
-  // Set theme before paint: saved choice wins, otherwise system preference.
+  // Set theme before paint: saved choice wins, otherwise dark.
   (function(){
     var saved = null;
     try { saved = localStorage.getItem("verix-theme"); } catch(e) {}
-    var dark = saved ? saved === "dark"
-      : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var dark = saved !== "light";
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   })();
 
@@ -140,6 +139,8 @@
       }
       notes = notesList(d.notes); if(notes) box.appendChild(notes);
       show(box);
+    } else if(d.verdict === "unavailable"){
+      renderError("The registry is unavailable. No account check was completed.");
     } else if(d.verdict === "need_id"){
       box = verdictBox("verdict-warn","warn","Need the user ID",
         "Usernames can be copied and changed, so VERIX searches by ID only.");
@@ -184,6 +185,7 @@
     ev.preventDefault();
     var q = input.value.trim();
     if(!q){ renderEmpty(); return; }
+    if(!/^\d{17,19}$/.test(q)){ render({verdict:"need_id"}); return; }
     btn.disabled = true;
     renderLoading();
     fetch("/api/search?q=" + encodeURIComponent(q), { headers:{ "Accept":"application/json" } })
@@ -194,6 +196,9 @@
       .then(function(d){
         if(!d || typeof d.verdict !== "string") throw new Error("bad-shape");
         render(d);
+        var report = el("a","report-link","Report this ID for review →");
+        report.href = "report.html#id=" + q;
+        out.appendChild(report);
       })
       .catch(function(){
         renderError("VERIX couldn't reach the registry. Try again in a moment.");

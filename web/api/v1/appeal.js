@@ -9,7 +9,8 @@
 const { createStore } = require("../../lib/store");
 const net = require("../../lib/network");
 const { apiHeaders, rateLimit, clientIp } = require("../../lib/security");
-const { readJsonBody, sendError, storeUnavailable, isStoreUnconfigured } =
+const { readGuardedBody } = require("../../lib/request-guard");
+const { sendError, storeUnavailable, isStoreUnconfigured } =
   require("../../lib/http");
 
 // Store resolution: lazily createStore() per request (env may change
@@ -29,7 +30,7 @@ async function handler(req, res) {
     if (!rateLimit("v1appeal:" + clientIp(req), 5, 3600000))
       return sendError(res, 429, "rate limited");
 
-    const body = await readJsonBody(req, res);
+    const body = await readGuardedBody(req, res);
     if (body === null) return; // response already sent
 
     const { ok, value, errors } = net.validateAppealInput(body);

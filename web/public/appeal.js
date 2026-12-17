@@ -1,10 +1,9 @@
-// Set theme before paint: saved choice wins, otherwise system preference.
+// Set theme before paint: saved choice wins, otherwise dark.
 // (Same mechanism as app.js; this file is loaded in <head> for that reason.)
 (function(){
   var saved = null;
   try { saved = localStorage.getItem("verix-theme"); } catch(e) {}
-  var dark = saved ? saved === "dark"
-    : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var dark = saved !== "light";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
 })();
 
@@ -95,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function(){
     else check(fields.discordId, null);
 
     var caseId = fields.caseId.value.trim();
-    if(caseId && !/^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/.test(caseId)) check(fields.caseId, "That case ID doesn\u2019t look right \u2014 letters, numbers, dashes only, or leave it blank.");
+    if(caseId && !/^rpt_[a-f0-9]{24}$/.test(caseId)) check(fields.caseId, "That case ID doesn\u2019t look right \u2014 use the full rpt_ reference, or leave it blank.");
     else check(fields.caseId, null);
 
     var explanation = fields.explanation.value.trim();
@@ -124,16 +123,16 @@ document.addEventListener("DOMContentLoaded", function(){
 
   var count = document.getElementById("explanation-count");
   fields.explanation.addEventListener("input", function(){
-    count.textContent = fields.explanation.value.length + " / 4000";
+    count.textContent = fields.explanation.value.length + " / 2000";
   });
 
   function payload(){
     return {
       discord_id: fields.discordId.value.trim(),
-      case_id: fields.caseId.value.trim() || null,
+      ...(fields.caseId.value.trim() ? {case_id: fields.caseId.value.trim()} : {}),
       explanation: fields.explanation.value.trim(),
       contact: fields.contact.value.trim(),
-      confirm_ownership: fields.confirm.checked
+      grounds: document.getElementById("grounds").value
     };
   }
 
@@ -145,7 +144,7 @@ document.addEventListener("DOMContentLoaded", function(){
       "Case ID: " + (p.case_id || "(not provided)"),
       "Explanation: " + p.explanation,
       "Contact: " + p.contact,
-      "Confirmed own / authorized account: " + (p.confirm_ownership ? "yes" : "no")
+      "Confirmed own / authorized account: " + (fields.confirm.checked ? "yes" : "no")
     ];
     return lines.join("\n");
   }

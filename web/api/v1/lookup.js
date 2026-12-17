@@ -10,7 +10,8 @@
 const { createStore } = require("../../lib/store");
 const net = require("../../lib/network");
 const { apiHeaders, rateLimit, clientIp } = require("../../lib/security");
-const { readJsonBody, sendError, storeUnavailable, isStoreUnconfigured } =
+const { readGuardedBody } = require("../../lib/request-guard");
+const { sendError, storeUnavailable, isStoreUnconfigured } =
   require("../../lib/http");
 
 // Store resolution: lazily createStore() per request (env may change
@@ -44,7 +45,7 @@ async function handler(req, res) {
       // Separate bucket from single lookup: a batch is up to 100 lookups.
       if (!rateLimit("v1lookup-batch:" + ip, 20, 60000))
         return sendError(res, 429, "rate limited");
-      const body = await readJsonBody(req, res);
+      const body = await readGuardedBody(req, res);
       if (body === null) return; // response already sent
       const ids = body.ids;
       if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100)

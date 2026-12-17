@@ -1,10 +1,9 @@
-// Set theme before paint: saved choice wins, otherwise system preference.
+// Set theme before paint: saved choice wins, otherwise dark.
 // (Same mechanism as app.js; this file is loaded in <head> for that reason.)
 (function(){
   var saved = null;
   try { saved = localStorage.getItem("verix-theme"); } catch(e) {}
-  var dark = saved ? saved === "dark"
-    : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var dark = saved !== "light";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
 })();
 
@@ -69,12 +68,12 @@ document.addEventListener("DOMContentLoaded", function(){
     confirm: document.getElementById("confirm")
   };
   var CATEGORY_LABELS = {
-    phishing_link: "Phishing link",
-    fake_nitro_giveaway: "Fake Nitro / giveaway",
+    phishing: "Phishing link",
+    fake_giveaway: "Fake Nitro / giveaway",
     impersonation: "Impersonation",
     account_theft: "Account theft",
-    crypto_scam: "Crypto scam",
-    roblox_scam: "Roblox scam",
+    payment_scam: "Payment scam",
+    malware: "Malware",
     other: "Other"
   };
 
@@ -145,17 +144,21 @@ document.addEventListener("DOMContentLoaded", function(){
 
   var count = document.getElementById("description-count");
   fields.description.addEventListener("input", function(){
-    count.textContent = fields.description.value.length + " / 4000";
+    count.textContent = fields.description.value.length + " / 2000";
   });
+
+  const preset = new URLSearchParams(location.hash.slice(1)).get("id");
+  if (/^[0-9]{17,19}$/.test(preset)) fields.discordId.value = preset;
 
   function payload(){
     return {
       discord_id: fields.discordId.value.trim(),
-      category: fields.category.value,
+      reason_category: fields.category.value,
       description: fields.description.value.trim(),
-      evidence_url: fields.evidenceUrl.value.trim() || null,
-      contact: fields.contact.value.trim() || null,
-      confirm_evidence: fields.confirm.checked
+      ...(fields.evidenceUrl.value.trim()
+        ? {evidence_url: fields.evidenceUrl.value.trim()}
+        : {evidence_note: "Contact the reporter privately to request redacted screenshots."}),
+      ...(fields.contact.value.trim() ? {reporter_contact: fields.contact.value.trim()} : {})
     };
   }
 
@@ -164,11 +167,11 @@ document.addEventListener("DOMContentLoaded", function(){
     var lines = [
       "VERIX report \u2014 scammer report",
       "Discord user ID: " + p.discord_id,
-      "Category: " + (CATEGORY_LABELS[p.category] || p.category),
+      "Category: " + (CATEGORY_LABELS[p.reason_category] || p.reason_category),
       "What happened: " + p.description,
       "Evidence link: " + (p.evidence_url || "(none \u2014 screenshots to attach after review contact)"),
-      "Reporter contact: " + (p.contact || "(not provided)"),
-      "Confirmed evidence is real: " + (p.confirm_evidence ? "yes" : "no")
+      "Reporter contact: " + (p.reporter_contact || "(not provided)"),
+      "Confirmed evidence is real: " + (fields.confirm.checked ? "yes" : "no")
     ];
     return lines.join("\n");
   }

@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 
 </head>
-<body>
+<body class="checker">
 
 <header>
   <a class="wordmark" href="#" aria-label="VERIX home">
@@ -35,23 +35,54 @@
 <main class="wrap">
 
   <div class="hero">
-    <span class="eyebrow"><span class="dot" aria-hidden="true"></span> ID-based &middot; evidence required &middot; no username guesses</span>
-    <h1>Check a Discord user before you trust them</h1>
-    <p class="lede">Paste the user&rsquo;s Discord ID. VERIX checks it against <strong>evidence-backed reports</strong> for that exact account &mdash; usernames can be copied, IDs can&rsquo;t.</p>
-
+    <svg class="radar" viewBox="-250 -250 500 500" aria-hidden="true" fill="none">
+      <defs>
+        <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="currentColor" opacity=".35"/></pattern>
+        <radialGradient id="sea"><stop stop-color="#17eabb" stop-opacity=".27"/><stop offset="1" stop-color="#17eabb" stop-opacity="0"/></radialGradient>
+        <linearGradient id="glass" x2=".5" y2="1"><stop stop-color="#77ffe6"/><stop offset=".4" stop-color="#10bdab"/><stop offset="1" stop-color="#004458"/></linearGradient>
+        <linearGradient id="rim" x2=".86" y2="1"><stop stop-color="#dbfff6"/><stop offset=".53" stop-color="#47ffd1"/><stop offset=".8" stop-color="#008c8b"/><stop offset="1" stop-color="#78ffe0"/></linearGradient>
+        <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+        <g id="blip" fill="currentColor"><circle r="17" opacity=".12"/><circle r="9" filter="url(#glow)"/><circle r="5" stroke="#d1fff6"/></g>
+      </defs>
+      <circle r="247" fill="url(#sea)"/><circle r="237" fill="url(#dots)"/>
+      <g stroke="currentColor">
+        <path d="M-230 0H230M0-230V230M-154-154L154 154M-154 154L154-154" opacity=".32" stroke-dasharray="4 5"/>
+        <circle r="216" opacity=".24"/><circle r="207" stroke-width="9" stroke-dasharray="1 5" opacity=".5"/>
+        <circle r="194" opacity=".4"/><circle r="150" opacity=".45"/><circle r="106" opacity=".55"/>
+        <circle r="94" stroke-dasharray="2 5" opacity=".6"/>
+        <circle r="217" stroke-width="3" stroke-dasharray="28 313" transform="rotate(-4)"/>
+      </g>
+      <foreignObject x="-194" y="-194" height="388" width="388"><div class="sweep"></div></foreignObject>
+      <path d="M0 0L163-105" stroke="currentColor" stroke-width="2"/>
+      <use href="#blip" x="127" y="-80"/><use href="#blip" x="-86" y="-123"/><use href="#blip" x="61" y="142"/><use href="#blip" x="-161" y="82"/>
+      <g stroke-linejoin="round">
+        <path id="shield" d="M0-79 Q30-60 63-56V-8Q63 48 0 80Q-63 48-63-8V-56Q-30-60 0-79Z" fill="url(#glass)" stroke="url(#rim)" stroke-width="4"/>
+        <use href="#shield" transform="scale(.9)" stroke-width="1"/>
+        <path d="M0-69L0 70Q55 42 55-8V-49Q27-53 0-69" fill="#012237" opacity=".35"/>
+        <path d="M-27-3L-8 16L29-22" stroke="#e5fff9" stroke-linecap="round" stroke-width="11"/>
+      </g>
+    </svg>
+    <div class="console">
+    <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Discord safety tools</span>
+    <h1>Check before<br>you <em>trust.</em></h1>
+    <p class="lede">Look up a Discord account in the report registry or scan a suspicious message for signs of a scam.</p>
+    <div class="modes" role="group" aria-label="Check type">
+      <button type="button" id="tab-id" aria-pressed="true" aria-controls="id-panel"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3q0-5 8-5t8 5v3"/></svg>Discord ID</button>
+      <button type="button" id="tab-message" aria-pressed="false" aria-controls="message-panel"><svg viewBox="0 0 24 24"><path d="M3 4h18v14H9l-6 4zM8 9h8M8 13h5"/></svg>Message scan</button>
+    </div>
+    <div id="id-panel">
     <form class="search" id="search-form" novalidate>
       <div class="field">
         <label class="sr" for="q">Discord user ID, 17 to 19 digits</label>
         <input type="text" id="q" name="q" inputmode="numeric" autocomplete="off" spellcheck="false"
-               placeholder="17–19 digits" aria-describedby="search-helper">
+               placeholder="Enter Discord user ID" aria-describedby="search-helper">
       </div>
       <button class="btn-check" id="check-btn" type="submit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        Check
+        Check ID
       </button>
     </form>
-    <p class="helper" id="search-helper">Example: <code>111111111111111111</code> &mdash; a long number, not a username like <code>someone#0001</code>.</p>
-
+    <p class="helper" id="search-helper">Enter the 17–19 digit number from Discord.</p>
     <details class="howto">
       <summary>
         How to copy a user ID
@@ -69,12 +100,22 @@
     </details>
 
     <div id="result" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <div id="message-panel" hidden>
+      <form id="scan-form">
+        <textarea id="message" aria-label="Suspicious message" placeholder="Paste a suspicious message here…" rows="4" maxlength="6000" autocomplete="off" spellcheck="false" required></textarea>
+        <div class="scan-actions"><small>Checked on this device. Remove private details first.</small>
+        <button type="submit" class="btn-check">Scan message</button></div>
+      </form>
+      <div id="findings" aria-live="polite"></div>
+    </div>
+    </div>
   </div>
 
   <section class="block" aria-labelledby="how-heading">
     <div class="section-head">
       <h2 id="how-heading">How it works</h2>
-      <p>Three steps, no account needed. VERIX only ever answers about the exact ID you paste.</p>
+      <p>Check a Discord ID in three steps. No account required.</p>
     </div>
     <div class="grid3">
       <div class="card">
@@ -114,8 +155,8 @@
         <span class="chip chip-peach" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg>
         </span>
-        <p class="stat">47,472</p>
-        <p class="stat-label">known-bad domains from free public feeds (nikolaischunk, Dogino, OpenPhish, Fish Fish, Walshy). These power the VERIX bot&rsquo;s link warnings in Discord servers.</p>
+        <p class="stat">Domain feeds</p>
+        <p class="stat-label">Public feeds of malicious domains power the VERIX bot&rsquo;s link warnings in Discord servers.</p>
       </div>
       <div class="card">
         <span class="chip chip-sky" aria-hidden="true">
@@ -162,11 +203,12 @@
 </main>
 
 <footer>
-  <p>VERIX &mdash; check the ID, not the name. No reports found is never a guarantee.</p>
+  <p>VERIX &middot; An empty report history doesn’t guarantee safety.</p>
   <p>Built for safer Discord servers.</p>
 </footer>
 
 
 <script src="app.js"></script>
+<script type="module" src="scan.mjs"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ reviewer approves each report, and approval requires verified redacted
 evidence (innocent people blurred). Design: `../verix-teams/database/DESIGN.md`.
 
 Status: built locally, **not deployed** until Adnan reviews and provisions
-storage (below). Existing `/api/search` + `/api/interactions` are untouched.
+storage (below). Search and Discord lookups use published network verdicts.
 
 ## Provisioning (what Adnan must do before deploy)
 
@@ -54,7 +54,7 @@ Rate limit 60/min/IP. `400` invalid ID, `503` store not configured.
   "source": "VERIX Network", "reason_category": "fake_giveaway",
   "date": "2026-12-16", "evidence_url": "https://…(redacted)",
   "appeal_pending": false,
-  "appeal_url": "https://verix-lol-7097.vercel.app/api/v1/appeal" }
+  "appeal_url": "/appeal.html" }
 ```
 or `"verdict": "no_reports"` with a note that this is **not a guarantee**.
 Under-review, suppressed, removed, and never-reported are indistinguishable.
@@ -98,3 +98,26 @@ Every mutation is audit-logged (`verix:audit`).
 ## Tests
 `node test-network.js` (core), `node test-network-api.js` (handlers),
 `node test-security.js` (existing, must stay green).
+
+## Local review and scanner checks
+
+Run `npm test` in web with Node 22 or 24. Run `npm run dev` and open
+http://127.0.0.1:4180 for a local test with fictional data. The harness
+disables Redis credentials, excludes admin and Discord routes, and loses
+records on restart. Deploy the web directory with Vercel for persistent use.
+
+Message scan runs English rules in the browser. It never follows links.
+Selecting a candidate ID sends only that ID to search. Confirm it matches
+the sender before reporting. The report form receives the ID via a URL
+fragment. Write a separate, redacted summary and provide supporting evidence.
+
+The server scores the submitted description independently. The admin
+`list_pending` action returns reports by descending `triage.score` with
+newest first on ties. Review `triage.signals` and `pending_for_id` as context.
+The score is a rule total, not a measured probability. Repeated submissions
+do not raise it. Older reports without scores remain in the queue.
+Review the actual evidence before deciding. No score publishes a verdict.
+
+Rate limits are local to each process. Configure shared edge limits before
+public roll-out. Duplicate URL detection scans stored reports and concurrent
+submissions may race. Plan an atomic index before high-volume use.

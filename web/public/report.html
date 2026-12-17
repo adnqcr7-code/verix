@@ -63,12 +63,13 @@
           <label for="category">What kind of scam was it? <span class="req" aria-hidden="true">*</span></label>
           <select id="category" name="category" required aria-required="true" aria-describedby="category-error">
             <option value="">Choose a category</option>
-            <option value="phishing_link">Phishing link</option>
-            <option value="fake_nitro_giveaway">Fake Nitro / giveaway</option>
+            <option value="phishing">Phishing link</option>
+            <option value="fake_giveaway">Fake Nitro / giveaway</option>
             <option value="impersonation">Impersonation</option>
             <option value="account_theft">Account theft</option>
-            <option value="crypto_scam">Crypto scam</option>
-            <option value="roblox_scam">Roblox scam</option>
+            <option value="payment_scam">Payment scam</option>
+            <option value="malware">Malware</option>
+            <option value="qr_scam">QR code scam</option>
             <option value="other">Other</option>
           </select>
           <p class="field-error" id="category-error" hidden></p>
@@ -77,12 +78,12 @@
         <div class="form-field">
           <label for="description">What happened? <span class="req" aria-hidden="true">*</span></label>
           <p class="field-hint" id="description-hint">Plain facts: what they sent or asked for, when, and what happened next. At least 40 characters. Don&rsquo;t paste passwords, codes, or private info.</p>
-          <textarea id="description" name="description" maxlength="4000" required aria-required="true"
+          <textarea id="description" name="description" maxlength="2000" required aria-required="true"
                     placeholder="Example: They DM'd me a 'free Nitro' link, the page asked me to log in, and my account was taken minutes later."
                     aria-describedby="description-hint description-error"></textarea>
           <div class="field-foot">
             <p class="field-error" id="description-error" hidden></p>
-            <span class="char-count" id="description-count" aria-hidden="true">0 / 4000</span>
+            <span class="char-count" id="description-count" aria-hidden="true">0 / 2000</span>
           </div>
         </div>
 
@@ -101,7 +102,7 @@
         <div class="form-field">
           <label for="contact">Your contact <span class="opt-tag">Optional</span></label>
           <p class="field-hint" id="contact-hint">Discord username or email, so a reviewer can ask for screenshots or follow up. Needed if you didn&rsquo;t add an evidence link. Never shown publicly.</p>
-          <input type="text" id="contact" name="contact" autocomplete="off" spellcheck="false"
+          <input type="text" id="contact" maxlength="254" name="contact" autocomplete="off" spellcheck="false"
                  placeholder="yourname or you@example.com" aria-describedby="contact-hint contact-error">
           <p class="field-error" id="contact-error" hidden></p>
         </div>

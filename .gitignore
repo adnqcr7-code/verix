@@ -227,3 +227,6 @@ __marimo__/
 data/
 *.db
 .admin-token
+
+!web/lib/
+!web/lib/*.js

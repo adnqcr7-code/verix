@@ -63,26 +63,30 @@
           <label for="case-id">Case ID <span class="opt-tag">Optional</span></label>
           <p class="field-hint" id="case-id-hint">If the listing or a previous message gave you a case ID, add it &mdash; it helps us find the right entry faster.</p>
           <input type="text" id="case-id" name="case_id" autocomplete="off" spellcheck="false"
-                 placeholder="e.g. VRX-1234" aria-describedby="case-id-hint case-id-error">
+                 placeholder="rpt_…" aria-describedby="case-id-hint case-id-error">
           <p class="field-error" id="case-id-error" hidden></p>
         </div>
 
         <div class="form-field">
+          <label for="grounds">Reason for appeal</label>
+          <select id="grounds"><option value="other">Other</option><option value="not_me">Wrong account</option><option value="account_compromised">Account compromised</option><option value="evidence_wrong">Incorrect evidence</option><option value="reformed">Changed behavior</option></select>
+        </div>
+        <div class="form-field">
           <label for="explanation">Why should this listing be removed? <span class="req" aria-hidden="true">*</span></label>
           <p class="field-hint" id="explanation-hint">Plain facts, at least 40 characters. If your account was compromised, say when and what you&rsquo;ve done since (password reset, 2FA). Never paste passwords or codes.</p>
-          <textarea id="explanation" name="explanation" maxlength="4000" required aria-required="true"
+          <textarea id="explanation" name="explanation" maxlength="2000" required aria-required="true"
                     placeholder="Example: My account was hacked on 2 December and used to send phishing links. I recovered it, reset my password, and turned on 2FA."
                     aria-describedby="explanation-hint explanation-error"></textarea>
           <div class="field-foot">
             <p class="field-error" id="explanation-error" hidden></p>
-            <span class="char-count" id="explanation-count" aria-hidden="true">0 / 4000</span>
+            <span class="char-count" id="explanation-count" aria-hidden="true">0 / 2000</span>
           </div>
         </div>
 
         <div class="form-field">
           <label for="contact">Contact for the reply <span class="req" aria-hidden="true">*</span></label>
           <p class="field-hint" id="contact-hint">Discord username or email. Required so the team can reply with the decision or ask follow-up questions. Never shown publicly.</p>
-          <input type="text" id="contact" name="contact" autocomplete="off" spellcheck="false"
+          <input type="text" id="contact" maxlength="254" name="contact" autocomplete="off" spellcheck="false"
                  placeholder="yourname or you@example.com" required aria-required="true"
                  aria-describedby="contact-hint contact-error">
           <p class="field-error" id="contact-error" hidden></p>

@@ -10,7 +10,8 @@
 const { createStore } = require("../../lib/store");
 const net = require("../../lib/network");
 const { apiHeaders, rateLimit, clientIp, safeHttpsUrl } = require("../../lib/security");
-const { readJsonBody, sendError, storeUnavailable, isStoreUnconfigured } =
+const { readGuardedBody } = require("../../lib/request-guard");
+const { sendError, storeUnavailable, isStoreUnconfigured } =
   require("../../lib/http");
 
 // Store resolution: lazily createStore() per request (env may change
@@ -54,7 +55,7 @@ async function handler(req, res) {
       return sendError(res, 429, "rate limited");
     if (!net.adminAuthorized(req)) return sendError(res, 401, "unauthorized");
 
-    const body = await readJsonBody(req, res);
+    const body = await readGuardedBody(req, res);
     if (body === null) return; // response already sent
     const action = body.action;
     if (typeof action !== "string" || !ACTIONS.has(action))
@@ -70,7 +71,7 @@ async function handler(req, res) {
         unwrap(await store.listRecords("reports")).filter((r) => r.status === "pending"));
       const appeals = newestFirst(
         unwrap(await store.listRecords("appeals")).filter((r) => r.status === "open"));
-      return res.status(200).json({ reports, appeals });
+      return res.status(200).json({ reports: require("../../lib/triage").reviewQueue(reports), appeals });
     }
 
     if (action === "audit") {
