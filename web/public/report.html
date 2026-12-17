@@ -3,21 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Report a Discord scammer to VERIX with evidence. A human reviews every report before anything is public.">
-<title>VERIX — Report a scammer</title>
+<meta name="description" content="Report suspicious Discord activity to VERIX with evidence. A human reviews every report before anything is public.">
+<title>VERIX — Report suspicious activity</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="forms.css">
+<script src="report-checks.js"></script>
 <script src="report.js"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body>
 
 <header>
-  <a class="wordmark" href="index.html" aria-label="VERIX home">
-    <span class="mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-    </span>
-    VERIX
-  </a>
+  <a class="wordmark" href="index.html" aria-label="VERIX home"><img src="verix.svg" alt="VERIX" width="148" height="34"></a>
   <nav class="site-nav" aria-label="Main">
     <a href="index.html">Check</a>
     <a href="report.html" aria-current="page">Report</a>
@@ -37,18 +34,25 @@
 
   <div class="page-head">
     <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Evidence required &middot; human review &middot; ID-based</span>
-    <h1>Report a scammer</h1>
-    <p class="lede">Report one exact Discord account, with evidence. <strong>Nothing goes public until a human reviews it</strong> &mdash; and a username alone is never enough.</p>
+    <h1>Report suspicious activity</h1>
+    <p class="lede">Saw something suspicious on Discord? Share what you saw firsthand. A reviewer checks every report before any public listing.</p>
   </div>
 
   <div class="key-strip" role="note">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L2.5 20h19L12 4z"/><path d="M12 10v4"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
-    <p><strong>Evidence required, or the report is rejected.</strong> Only the reported account stays identifiable &mdash; innocent people in your evidence are blurred.</p>
+    <p><strong>Keep people safe.</strong> Remove private details before sending. Never open a suspicious link to gather evidence.</p>
   </div>
 
   <div class="form-layout">
     <div class="form-card">
       <form id="report-form" novalidate>
+        <fieldset class="perspective">
+          <legend>How were you involved?</legend>
+          <label><input type="radio" name="perspective" value="recipient"> I received it</label>
+          <label><input type="radio" name="perspective" value="witness"> I witnessed it</label>
+          <label><input type="radio" name="perspective" value="moderator"> I moderate the server</label>
+        </fieldset>
+        <p id="prompt" class="field-hint">Choose the closest option if it applies.</p>
 
         <div class="form-field">
           <label for="discord-id">Discord user ID of the reported account <span class="req" aria-hidden="true">*</span></label>
@@ -82,6 +86,7 @@
                     placeholder="Example: They DM'd me a 'free Nitro' link, the page asked me to log in, and my account was taken minutes later."
                     aria-describedby="description-hint description-error"></textarea>
           <div class="field-foot">
+            <button id="suggestion" type="button" hidden></button>
             <p class="field-error" id="description-error" hidden></p>
             <span class="char-count" id="description-count" aria-hidden="true">0 / 2000</span>
           </div>
@@ -110,11 +115,12 @@
         <div class="form-field check-wrap">
           <label class="check-row" for="confirm">
             <input type="checkbox" id="confirm" name="confirm_evidence" required aria-required="true" aria-describedby="confirm-error">
-            <span class="check-text"><strong>I confirm this evidence is real</strong> and I understand innocent people in it will be blurred, with only the reported account identifiable. I understand false or malicious reports are rejected and the reporter can be blocked.</span>
+            <span class="check-text"><strong>I confirm this evidence is real</strong> and I have removed unrelated personal details and private codes.</span>
           </label>
           <p class="field-error" id="confirm-error" hidden></p>
         </div>
 
+        <p role="alert" id="privacy" hidden></p>
         <div class="form-actions">
           <button class="btn-primary" id="submit-btn" type="submit">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
@@ -129,17 +135,12 @@
     </div>
 
     <aside class="rules-card" aria-labelledby="rules-heading">
-      <span class="chip chip-butter" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2.5 6a3.5 3.5 0 0 0 5 0L5 7z"/><path d="M19 7l-2.5 6a3.5 3.5 0 0 0 5 0L19 7z"/></svg>
-      </span>
-      <h2 id="rules-heading">The rules, plainly</h2>
-      <ul>
-        <li><strong>Evidence required.</strong> No evidence, no listing &mdash; the report is rejected.</li>
-        <li><strong>Human review first.</strong> Nothing is public until a person checks the evidence.</li>
-        <li><strong>Innocent people are blurred.</strong> Only the reported account stays identifiable in evidence.</li>
-        <li><strong>False reports backfire.</strong> False or malicious reports are rejected and the reporter can be blocked.</li>
-        <li><strong>Username alone is never enough.</strong> Names can be copied &mdash; the user ID is required.</li>
-      </ul>
+      <h2 id="rules-heading">Before you send</h2>
+      <div id="progress" aria-live="polite"></div>
+      <ul id="checks"></ul>
+      <p class="rules-foot">A report helps reviewers investigate. Multiple reports alone never establish guilt.</p>
+      <button type="button" id="share">Copy blank report link</button>
+      <p class="rules-foot">Invite others to submit their own observations. The link includes no account ID or form details.</p>
       <p class="rules-foot">Wrongly listed yourself? Use the <a href="appeal.html">appeal page</a> instead.</p>
     </aside>
   </div>

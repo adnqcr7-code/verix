@@ -67,8 +67,10 @@ function intake(input, fields) {
   return { errors, value };
 }
 
+const {sensitive}=require("../public/report-checks");
 function validateReportInput(input) {
   const { errors, value } = intake(input, {
+    ...(isObject(input) && Object.hasOwn(input,"perspective") ? {perspective:null} : {}),
     discord_id: null, reason_category: null, description: [20, 2000],
     evidence_url: null, evidence_note: [20, 2000],
     reporter_contact: [3, 254], username_at_report: null,
@@ -76,6 +78,10 @@ function validateReportInput(input) {
   if (!isValidDiscordId(value.discord_id))
     errors.push("A valid discord_id is required. A username alone cannot identify an account.");
   if (!REASON_CATEGORIES.includes(value.reason_category)) errors.push("Invalid reason_category");
+  if (value.perspective && !["recipient","witness","moderator"].includes(value.perspective))
+    errors.push("Invalid report perspective");
+  if ([value.description,value.evidence_note,value.evidence_url,value.reporter_contact,value.username_at_report].some(sensitive))
+    errors.push("Remove passwords, codes and private access links before sending.");
   if (!value.description) errors.push("A description is required");
   if (value.username_at_report && !validUsername(value.username_at_report))
     errors.push("Invalid username_at_report");

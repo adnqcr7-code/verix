@@ -9,7 +9,7 @@ for (const key of Object.keys(process.env))
 process.env.VERIX_ALLOW_MEMORY_STORE = "1";
 const routes = new Map(["search","v1/lookup","v1/report","v1/appeal"].map(route =>
   ["/api/" + route, require("./api/" + route)]));
-const types = {".html":"text/html",".css":"text/css",".js":"text/javascript",".mjs":"text/javascript"};
+const types = {".svg":"image/svg+xml",".html":"text/html",".css":"text/css",".js":"text/javascript",".mjs":"text/javascript"};
 http.createServer((req, res) => {
   for (const {key, value} of headers) res.setHeader(key, value);
   const route = req.url.split("?")[0];

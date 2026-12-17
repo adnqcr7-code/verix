@@ -121,3 +121,8 @@ Review the actual evidence before deciding. No score publishes a verdict.
 Rate limits are local to each process. Configure shared edge limits before
 public roll-out. Duplicate URL detection scans stored reports and concurrent
 submissions may race. Plan an atomic index before high-volume use.
+
+Community intake accepts an optional private `perspective` of `recipient`,
+`witness` or `moderator`. It is self-reported and confers no privileges or
+priority. Browser and API checks reject common credential patterns. Reviewers
+still need to examine evidence for private information before publication.

@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", function(){
   function validUrl(value){
     try {
       var u = new URL(value);
-      return u.protocol === "https:" || u.protocol === "http:";
+      return u.protocol === "https:" && !u.username && !u.password && u.hostname.includes(".");
     } catch(e){ return false; }
   }
 
@@ -150,8 +150,47 @@ document.addEventListener("DOMContentLoaded", function(){
   const preset = new URLSearchParams(location.hash.slice(1)).get("id");
   if (/^[0-9]{17,19}$/.test(preset)) fields.discordId.value = preset;
 
+  const prompts={
+    recipient:"Include the time, what they asked you to do and what happened next.",
+    witness:"Describe only what you saw. Leave out other members’ names.",
+    moderator:"Include the incident time and a message link if available. Avoid private server logs."
+  };
+  const get=id=>document.getElementById(id);
+  const perspective=()=>form.querySelector("[name=perspective]:checked")?.value;
+  const suggestion=get("suggestion");
+  const privateData=()=>[fields.description,fields.contact,fields.evidenceUrl].some(field=>sensitive(field.value));
+  function updateGuide(){
+    const text=fields.description.value.trim();
+    const category=suggest(text);
+    if(perspective())get("prompt").textContent=prompts[perspective()];
+    suggestion.hidden=!category||category===fields.category.value;
+    if(category)suggestion.textContent="Use suggested category · "+fields.category.querySelector('option[value="'+category+'"]').text;
+    const risk=privateData();
+    get("privacy").hidden=!risk;
+    get("privacy").textContent=risk?"Possible secret detected. Remove login codes, passwords or access links before sending.":"";
+    const url=fields.evidenceUrl.value.trim();
+    const checks=[
+      ["Discord account ID",/^[1-9]\d{16,18}$/.test(fields.discordId.value.trim())],
+      ["Incident category",Boolean(fields.category.value)],
+      ["At least 40 characters",text.length>=40],
+      ["Evidence link or contact",url?validUrl(url):fields.contact.value.trim().length>=3],
+      ["Privacy confirmation",fields.confirm.checked&&!risk]
+    ];
+    get("checks").replaceChildren();
+    for(const [label,ready] of checks)get("checks").append(el("li",ready?"ready":"",(ready?"✓  ":"○  ")+label));
+    get("progress").textContent=checks.filter(c=>c[1]).length+" of 5 complete";
+  }
+  form.addEventListener("input",updateGuide);
+  suggestion.onclick=()=>{fields.category.value=suggest(fields.description.value);updateGuide();};
+  get("share").onclick=async()=>{
+    const link=new URL("report.html",location.href).href;
+    try{await navigator.clipboard.writeText(link);get("share").textContent="Blank link copied";}
+    catch{get("share").textContent=link;}
+  };
+  updateGuide();
   function payload(){
     return {
+      ...(perspective()?{perspective:perspective()}:{}),
       discord_id: fields.discordId.value.trim(),
       reason_category: fields.category.value,
       description: fields.description.value.trim(),
@@ -165,7 +204,8 @@ document.addEventListener("DOMContentLoaded", function(){
   function summaryText(){
     var p = payload();
     var lines = [
-      "VERIX report \u2014 scammer report",
+      "VERIX community report",
+      "Reported by: "+(p.perspective||"unspecified"),
       "Discord user ID: " + p.discord_id,
       "Category: " + (CATEGORY_LABELS[p.reason_category] || p.reason_category),
       "What happened: " + p.description,
@@ -234,6 +274,9 @@ document.addEventListener("DOMContentLoaded", function(){
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     status.textContent = "";
+    if(submitBtn.disabled)return;
+    updateGuide();
+    if(privateData()){get("privacy").scrollIntoView({block:"center"});return;}
     if(!validate()) return;
     submitBtn.disabled = true;
     submitLabel.textContent = "Sending\u2026";
@@ -247,9 +290,14 @@ document.addEventListener("DOMContentLoaded", function(){
         return r.json().catch(function(){ return {}; }).then(function(d){
           var caseId = d && (d.case_id || d.id || d.reference);
           var box = showStatus("verdict-ok", "ok",
-            "Report received",
+            d.duplicate?"Evidence already queued":"Report received",
             "A human will review the evidence before anything is public. Keep your case ID if you need to follow up.");
           if(caseId){
+            form.reset();
+            fields.discordId.value="";
+            count.textContent="0 / 2000";
+            get("prompt").textContent="Choose the closest option if it applies.";
+            updateGuide();
             var chip = el("p", "case-id", "Case ID: " + String(caseId).slice(0, 80));
             box.appendChild(chip);
           }
@@ -257,13 +305,17 @@ document.addEventListener("DOMContentLoaded", function(){
       }
       if(r.status === 400){
         return r.json().catch(function(){ return null; }).then(function(d){
-          var msg = d && (d.error || d.message || d.detail);
+          var msg = d && (d.errors?.[0] || d.error || d.message || d.detail);
           var box = showStatus("verdict-flagged", "error",
             "The report wasn\u2019t accepted",
             typeof msg === "string" && msg ? msg.slice(0, 300)
               : "Something in the form was rejected. Check the fields and try again.", "alert");
           addCopyButton(box);
         });
+      }
+      if(r.status === 429){
+        showStatus("verdict-warn","warn","Submission limit reached","Try again later. Your draft remains here.","alert");
+        return;
       }
       if(r.status === 404 || r.status === 501){ showNotLive(); return; }
       var box = showStatus("verdict-flagged", "error",

@@ -141,3 +141,16 @@ select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outli
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;font-weight:600;
   word-break:break-all;
 }
+.perspective{display:flex;flex-wrap:wrap;gap:8px;padding:0;border:0;margin:0;min-width:0}
+.perspective legend{margin-bottom:10px;font-weight:650}
+.perspective label,#share,#suggestion{padding:10px 12px;border:1px solid var(--border-strong);border-radius:9px;background:var(--surface);color:var(--text);font:600 13px system-ui;cursor:pointer;overflow-wrap:anywhere}
+.perspective input{accent-color:var(--text)}
+.perspective label:has(:checked),#suggestion{background:var(--text);color:var(--bg)}
+#prompt{margin:10px 0 24px}
+#progress{font:600 13px monospace;letter-spacing:.04em}
+#checks{list-style:none;padding:0;border-block:1px solid var(--border);margin:14px 0;padding-block:8px}
+#checks .ready{color:var(--text);font-weight:650}
+#share{margin-top:16px;max-width:100%}
+#privacy{border:2px solid currentColor;padding:12px;font-weight:bold}
+#suggestion{margin:6px 0}
+.field-foot{flex-wrap:wrap}

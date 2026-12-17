@@ -1,21 +1,21 @@
 
   :root{
-    --bg:#f4f4f2;
+    --bg:#f4f4f4;
     --surface:#ffffff;
-    --surface-soft:#fafaf8;
+    --surface-soft:#fafafa;
     --text:#111111;
-    --muted:#62625e;
-    --faint:#8a8a85;
-    --border:#e7e7e2;
-    --border-strong:#d8d8d2;
+    --muted:#616161;
+    --faint:#898989;
+    --border:#e6e6e6;
+    --border-strong:#d7d7d7;
     --black:#111111;
     --on-black:#ffffff;
     --shadow:0 1px 2px rgba(17,17,17,.04),0 12px 32px rgba(17,17,17,.06);
     --shadow-sm:0 1px 2px rgba(17,17,17,.04),0 6px 18px rgba(17,17,17,.05);
-    --red-bg:#fdf0ef; --red-border:#f2c9c5; --red-text:#8f1d14; --red-dot:#c92a1d;
-    --green-bg:#edf7ef; --green-border:#c4e3cc; --green-text:#14532d; --green-dot:#1a7f37;
-    --amber-bg:#fdf6e3; --amber-border:#ecd9a3; --amber-text:#6b4e00; --amber-dot:#b7791f;
-    --mint:#dff0e3; --peach:#fde8d7; --sky:#ddeaf7; --butter:#f7ecc8;
+    --red-bg:#f3f3f3; --red-border:#d3d3d3; --red-text:#383838; --red-dot:#505050;
+    --green-bg:#f3f3f3; --green-border:#d8d8d8; --green-text:#3e3e3e; --green-dot:#5b5b5b;
+    --amber-bg:#f5f5f5; --amber-border:#d6d6d6; --amber-text:#4a4a4a; --amber-dot:#7b7b7b;
+    --mint:#eaeaea; --peach:#ebebeb; --sky:#e9e9e9; --butter:#e9e9e9;
     --focus:#111111;
     --radius:20px;
   }
@@ -23,19 +23,19 @@
     --bg:#101010;
     --surface:#1a1a1a;
     --surface-soft:#202020;
-    --text:#f5f5f2;
-    --muted:#b8b8b2;
-    --faint:#8f8f89;
+    --text:#f5f5f5;
+    --muted:#b7b7b7;
+    --faint:#8e8e8e;
     --border:#2c2c2c;
     --border-strong:#3a3a3a;
-    --black:#f5f5f2;
+    --black:#f5f5f5;
     --on-black:#111111;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35);
     --shadow-sm:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
-    --red-bg:#2e1715; --red-border:#5a2b26; --red-text:#ffb4a8; --red-dot:#ff7a6b;
-    --green-bg:#12241a; --green-border:#234a32; --green-text:#a7e8bc; --green-dot:#4ade80;
-    --amber-bg:#2a2110; --amber-border:#54451d; --amber-text:#f5d98b; --amber-dot:#eab308;
-    --mint:#1d3325; --peach:#38271a; --sky:#1c2b3d; --butter:#38300f;
+    --red-bg:#1c1c1c; --red-border:#363636; --red-text:#c5c5c5; --red-dot:#999999;
+    --green-bg:#1e1e1e; --green-border:#3d3d3d; --green-text:#d1d1d1; --green-dot:#ababab;
+    --amber-bg:#212121; --amber-border:#434343; --amber-text:#d4d4d4; --amber-dot:#a7a7a7;
+    --mint:#2b2b2b; --peach:#292929; --sky:#2a2a2a; --butter:#2d2d2d;
     --focus:#ffffff;
   }
   *{box-sizing:border-box}
@@ -225,14 +225,14 @@
 
 /* Discord safety console */
 :root{
-  --accent:#007265;--black:#006858;--bg:#f3faf9;--border:#d4e3e2;
-  --surface-soft:#f6fafc;--text:#0d2130;--muted:#4c6171;--focus:var(--accent);
+  --accent:#545454;--black:#4c4c4c;--bg:#f8f8f8;--border:#dfdfdf;
+  --surface-soft:#f9f9f9;--text:#1e1e1e;--muted:#5e5e5e;--focus:var(--accent);
 }
 html[data-theme="dark"]{
-  --accent:#51f1ca;--black:var(--accent);--on-black:#042329;
-  --bg:#070f1b;--surface:#0e1a29;--surface-soft:#0a1423;
-  --text:#f3f8fe;--muted:#a7b9ce;--faint:#8ea5bc;
-  --border:#203244;--border-strong:#35495f;
+  --accent:#c3c3c3;--black:var(--accent);--on-black:#1c1c1c;
+  --bg:#0f0f0f;--surface:#191919;--surface-soft:#141414;
+  --text:#f8f8f8;--muted:#b8b8b8;--faint:#a3a3a3;
+  --border:#303030;--border-strong:#474747;
   --shadow-sm:none;--focus:var(--accent);
 }
 header,.wrap,footer{max-width:1170px}
@@ -241,12 +241,12 @@ header{padding-block:22px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
 .mark{color:var(--accent);background:none}
 .mark svg{width:34px;height:34px}
 .site-nav a,.theme-toggle{border-radius:9px}
-.site-nav a[aria-current="page"]{background:#21d7ba17;color:var(--accent);border-color:transparent}
-.checker{background:radial-gradient(ellipse 54% 600px at 75% 300px,#0abca412,transparent),var(--bg)}
+.site-nav a[aria-current="page"]{background:#a5a5a517;color:var(--accent);border-color:transparent}
+.checker{background:radial-gradient(ellipse 54% 600px at 75% 300px,#8c8c8c12,transparent),var(--bg)}
 .checker .hero{margin:0;border:0;border-radius:0;box-shadow:none;background:none;position:relative;padding:64px 0 52px;border-bottom:1px solid var(--border)}
 .console{width:52%;max-width:545px}
 .radar{position:absolute;right:0;top:45px;width:46%;color:var(--accent);pointer-events:none}
-.sweep{width:100%;height:100%;border-radius:50%;background:conic-gradient(transparent 0deg,#1bffc568 57deg,transparent 57.2deg)}
+.sweep{width:100%;height:100%;border-radius:50%;background:conic-gradient(transparent 0deg,#bdbdbd68 57deg,transparent 57.2deg)}
 .checker .eyebrow{font:600 12px monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:0;background:none;border:none}
 .checker .dot{background:currentColor;box-shadow:0 0 10px currentColor}
 .checker h1{font-size:clamp(48px,6vw,77px);letter-spacing:-.055em;line-height:1.01;font-weight:720;margin:0 0 20px}
@@ -265,7 +265,7 @@ header{padding-block:22px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
 .checker .section-head{padding:10px 0 22px}
 .checker .section-head h2{font-size:29px;letter-spacing:-.035em}
 .checker .card{border-radius:16px;position:relative}
-.checker .chip{color:var(--accent);background:#17d7ac18}
+.checker .chip{color:var(--accent);background:#a1a1a118}
 .checker .step-num{position:absolute;right:24px;top:32px;font:600 12px monospace;color:var(--faint)}
 .checker .card h3{margin-top:18px;font-size:18px}
 @media(max-width:800px){
@@ -297,3 +297,12 @@ header{padding-block:22px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
 #findings button,#findings a,.report-link{display:block;color:var(--accent);margin:14px 0;background:none;font:inherit;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:400px){.scan-actions{flex-direction:column}}
 .preview-note{text-align:center;background:var(--amber-bg);color:var(--amber-text);padding:8px;font-size:14px}
+
+/* Monochrome palette shared by every public page */
+:root{color-scheme:light;--accent:#000;--black:#000;--on-black:#fff;--bg:#fff;--surface:#fff;--text:#000;--focus:#000;--muted:#484848}
+html[data-theme="dark"]{color-scheme:dark;--accent:#fff;--black:#fff;--on-black:#000;--bg:#000;--surface:#101010;--text:#fff;--muted:#c9c9c9;--focus:#fff}
+input,select,textarea{accent-color:var(--text)}
+::selection{color:var(--bg);background:var(--text)}
+.checker h1 em{font-style:italic}
+.wordmark img{display:block;object-fit:contain}
+html[data-theme="dark"] .wordmark img{filter:invert(1)}
