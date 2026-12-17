@@ -1,6 +1,8 @@
 // English triage heuristics. Scores prioritize review and are not probabilities.
 // Each family counts once, even when the same message is pasted repeatedly.
 const rules = [
+  [75, 'Requests a private sign-in code or session secret', /\b(?:forward|dm|send|share|reply with|read (?:me|back)|paste|give|tell)\b[^.!?;\n]{0,38}\b(?:otp|(?:2fa|mfa|one[ -]time|authenticator|backup|sms|login|6[ -]digit) (?:pass)?code|session token|session cookie)\b/],
+  [75, 'Purported support requests remote device access', /\b(?:support|help ?desk|admin|moderator|security team|account recovery)\b.{0,96}\b(?:install|open|run|download|grant|allow)\b.{0,22}\b(?:anydesk|teamviewer|remote access|remote desktop|quick assist)\b/],
   [35, 'Offers free Discord Nitro', /\b(?:free (?:discord )?nitro|claim (?:your )?(?:discord )?nitro)\b/],
   [40, 'Requests a QR code scan', /\bscan\b.{0,24}?\bqr(?: code)?\b/],
   [45, 'Claims an accidental report', /\b(?:accidentally reported you|reported you (?:by (?:accident|mistake)|accidentally))\b/],
@@ -71,7 +73,7 @@ export function analyze(text) {
     if (host.includes('xn--')) flag(10, 'Internationalized domain warrants a spelling check')
     return ' '
   })
-  const clauses = body.toLowerCase().replace(/\s+/g, ' ').split(/[.!?;,]|\b(?:but|however)\b/)
+  const clauses = body.toLowerCase().replace(/\s+/g, ' ').split(/[.!?;]|\b(?:but|however)\b/)
   for (const [points, reason, pattern] of rules) {
     if (clauses.some(line => {
       const match = pattern.exec(line)

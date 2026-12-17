@@ -40,11 +40,30 @@ def handle_message_text(text: str, guild_id: str, channel_id: str, message_id: s
     return result
 
 
+def safety_tip(result: dict) -> str:
+    rules = {f["rule"] for f in result["findings"]}
+    if "remote_support" in rules:
+        return "Decline remote access. Contact support through the app you already use."
+    if "credential_request" in rules or any(
+        "password" in f["detail"] or "sign-in code" in f["detail"]
+        for f in result["findings"]
+    ):
+        return ("Keep login codes and passwords private. If you shared one, open the official "
+                "app, change your password and sign out other sessions.")
+    if "oauth_guilds_join" in rules:
+        return "Cancel the prompt and review Authorized Apps in Discord settings."
+    if result["risk_level"]:
+        return "Avoid links and downloads. Verify the request with a moderator through a separate channel."
+    return "A clean scan cannot guarantee safety. Keep passwords and sign-in codes private."
+
+
+def check_text(result: dict) -> str:
+    reasons = "; ".join(f["detail"] for f in result["findings"][:6]) or "no known indicators"
+    return f"Risk **{result['risk_level']}/3** — {reasons}.\n{safety_tip(result)}"[:1900]
+
+
 def warning_text(result: dict) -> str:
-    reasons = "; ".join(f["detail"] for f in result["findings"][:6])
     return (
-        f"⚠️ **Careful — that link/message looks suspicious** (risk {result['risk_level']}/3).\n"
-        f"Why: {reasons}.\n"
-        "Don't log in or download anything from it until a mod checks. "
-        "This is about the message, not an accusation against the sender."
+        f"⚠️ **This message looks suspicious**\n{check_text(result)}\n"
+        "This is a message assessment, not an accusation against the sender."
     )[:1900]

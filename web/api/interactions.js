@@ -113,7 +113,14 @@ module.exports = async (req, res) => {
       const reasons = [...r.findings.map(f => f.detail), ...scan.signals].slice(0, 7)
         .map(reason => escapeDiscord(reason, 200)).join("; ") || "no known indicators";
       const scope = r.feedAvailable ? "" : " Domain feed unavailable, local rules only.";
-      return reply(res, `Risk **${level}/3** — ${reasons}.${scope} This is not a safety guarantee.`, true);
+      let tip = "A clean scan cannot guarantee safety. Keep sign-in codes private.";
+      if (level) tip = "Avoid links and downloads. Verify the request through a separate channel.";
+      if (scan.signals.some(s => /secret|sign-in code/i.test(s)) ||
+          r.findings.some(f => f.detail.includes("credentials")))
+        tip = "Keep codes and passwords private. If shared, change your password in the official app and sign out other sessions.";
+      if (scan.signals.some(s => /remote/i.test(s)))
+        tip = "Decline remote access. Contact support through the app you already use.";
+      return reply(res, `Risk **${level}/3** — ${reasons}.${scope}\n${tip}`, true);
     }
     if (name === "checkuser") {
       const target = opt("user") || opt("id") || "";

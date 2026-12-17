@@ -145,6 +145,14 @@ const call = async (req) => { const res = mockRes(); await interactions(req, res
       assert.ok(r.body.data.content.includes("[.]"), "domain defanged");
     } finally { global.fetch = realFetch; }
   });
+  await t("/check gives private guidance without echoing sign-in codes", async () => {
+    const { body, headers } = signed({ type: 2, data: { name: "check", options: [
+      { name: "text", value: "Forward your 2FA code 123456" }] } });
+    const response = await call(mockReq({ body, headers }));
+    assert.equal(response.body.data.flags, 64);
+    assert.match(response.body.data.content, /sign out other sessions/);
+    assert.ok(!response.body.data.content.includes("123456"));
+  });
   await t("classify caps echoed domain length", async () => {
     const r = classify("https://discord." + "a".repeat(1500) + ".xyz/");
     for (const f of r.findings) assert.ok(f.detail.length < 220, f.detail.length);

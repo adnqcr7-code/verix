@@ -110,6 +110,15 @@ def check_rules(text: str) -> list[dict]:
         findings.append({"rule": rule, "detail": detail, "weight": weight})
 
     low = normalize(text or "")
+    # A warning in one sentence must not suppress an independent request.
+    for clause in re.split(r"[.!?;\n]|\b(?:but|however)\b", low):
+        clause = " ".join(clause.split())
+        if re.search(r"\b(?:don't|never|do not|avoid|won't|shouldn't)\b", clause):
+            continue
+        if re.search(r"\b(?:forward|dm|send|share|reply with|read (?:me|back)|paste|give|tell)\b[^.!?;\n]{0,38}\b(?:otp|(?:2fa|mfa|one[ -]time|authenticator|backup|sms|login|6[ -]digit) (?:pass)?code|session token|session cookie)\b", clause):
+            add("credential_request", "request for a private sign-in code or session secret", 3)
+        if re.search(r"\b(?:support|help ?desk|admin|moderator|security team|account recovery)\b.{0,96}\b(?:install|open|run|download|grant|allow)\b.{0,22}\b(?:anydesk|teamviewer|remote access|remote desktop|quick assist)\b", clause):
+            add("remote_support", "purported support requests remote device access", 3)
     urls = extract_urls(low)
     folded = leet_fold(low)
 
@@ -149,6 +158,8 @@ def check_rules(text: str) -> list[dict]:
                 "Microsoft sign-in link used for game verification - real Hypixel linking is in-game, this consent can hand over your account", 2)
         if _is_official(d):
             continue
+        if "nitro" in d and re.search(r"\bclaim (your )?(gift|nitro|reward)\b", low):
+            add("nitro_claim", "gift claim on an unofficial Nitro domain", 3)
         bad_map = bad if d not in SHORTENERS else {}  # feeds list shortener roots; that alone is not phishing
         source = bad_map.get(d) or next((bad_map[p] for p in
             (".".join(d.split(".")[i:]) for i in range(1, len(d.split(".")) - 1)) if p in bad_map), None)

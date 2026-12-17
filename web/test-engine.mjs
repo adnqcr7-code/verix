@@ -37,3 +37,12 @@ test('Discord mentions and profile IDs are deduplicated without taking channel I
   assert.equal(result.score, 70)
   assert.ok(analyze('Free Nitro! Scan this QR code').score >= 70)
 })
+
+test('recognizes support impersonation and requests for login secrets', () => {
+  for (const text of ['Helpdesk here, please run Quick Assist', 'Forward the 2FA code', 'Send the session cookie']) {
+    assert.ok(analyze(text).score >= 70, text)
+  }
+  for (const text of ['Never send your 2FA code', 'I use Quick Assist at work', 'Send me the source code']) {
+    assert.equal(analyze(text).score, 0)
+  }
+})

@@ -16,7 +16,7 @@ from ..config import settings
 from ..detection.classifier import classify
 from ..logging_config import setup_logging
 from ..storage.database import connect, detection_stats
-from .events import handle_message_text, warning_text
+from .events import check_text, handle_message_text, warning_text
 from .ratelimit import Cooldown
 
 NO_MENTIONS = discord.AllowedMentions.none()
@@ -132,9 +132,8 @@ def build_bot() -> VerixBot:
             await interaction.response.send_message("Slow down a sec.", ephemeral=True)
             return
         r = classify(text)
-        reasons = "; ".join(f["detail"] for f in r["findings"][:6]) or "no known indicators"
         await interaction.response.send_message(
-            f"Risk **{r['risk_level']}/3** — {reasons}."[:1900],
+            check_text(r),
             ephemeral=True, allowed_mentions=NO_MENTIONS)
 
     @bot.tree.command(name="stats", description="Detection counts for this server (mods)")
@@ -172,8 +171,7 @@ def build_bot() -> VerixBot:
                            allowed_mentions=NO_MENTIONS)
             return
         r = classify(text)
-        reasons = "; ".join(f["detail"] for f in r["findings"][:6]) or "no known indicators"
-        await ctx.send(f"Risk **{r['risk_level']}/3** — {reasons}."[:1900],
+        await ctx.send(check_text(r),
                        allowed_mentions=NO_MENTIONS)
 
     @bot.command(name="stats")
