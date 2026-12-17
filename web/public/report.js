@@ -157,6 +157,44 @@ document.addEventListener("DOMContentLoaded", function(){
   };
   const get=id=>document.getElementById(id);
   const perspective=()=>form.querySelector("[name=perspective]:checked")?.value;
+  const login=get("discord-start"), logout=get("discord-end"), authNote=get("auth-note");
+  async function accountStatus(){
+    try{
+      const response=await fetch("/api/discord",{cache:"no-store"});
+      if(!response.ok)throw Error();
+      const {enabled,signedIn}=await response.json();
+      login.hidden=!enabled||signedIn;
+      logout.hidden=!signedIn;
+      get("auth-title").textContent=signedIn?"Signed in with Discord":"Report as a guest";
+      authNote.textContent=!enabled?"Discord sign-in is unavailable. You can still report as a guest.":
+        signedIn?"Reporting limits follow your account. Sign-in does not influence the case decision.":
+        "Optional sign-in uses your Discord ID to limit spam. No server or message access.";
+      if(new URLSearchParams(location.search).has("login")&&!signedIn)
+        authNote.textContent="Sign-in did not finish. Try again or continue as a guest.";
+    }catch{authNote.textContent="Unable to check Discord login. Guest reports are supported.";}
+  }
+  login.onclick=()=>{
+    if((fields.description.value||fields.contact.value||fields.evidenceUrl.value||fields.category.value||perspective())&&
+      !confirm("Going to Discord will clear this draft. Continue?"))return false;
+    try{
+      const id=fields.discordId.value.trim();
+      sessionStorage.setItem("pending-report-id",/^\d{17,19}$/.test(id)?id:"");
+    }catch{}
+    return true;
+  };
+  try{
+    const id=sessionStorage.getItem("pending-report-id");
+    sessionStorage.removeItem("pending-report-id");
+    if(!fields.discordId.value&&/^\d{17,19}$/.test(id))fields.discordId.value=id;
+  }catch{}
+  logout.onclick=async()=>{
+    try{
+      const r=await fetch("/api/discord?action=logout",{method:"POST"});
+      if(!r.ok)throw Error();
+      await accountStatus();
+    }catch{authNote.textContent="Could not sign out. Try again.";}
+  };
+  accountStatus();
   const suggestion=get("suggestion");
   const privateData=()=>[fields.description,fields.contact,fields.evidenceUrl].some(field=>sensitive(field.value));
   function updateGuide(){
@@ -314,7 +352,11 @@ document.addEventListener("DOMContentLoaded", function(){
         });
       }
       if(r.status === 429){
-        showStatus("verdict-warn","warn","Submission limit reached","Try again later. Your draft remains here.","alert");
+        const seconds=Number(r.headers.get("Retry-After"));
+        const delay=seconds>=86400?"Try again in about "+Math.ceil(seconds/86400)+" days.":
+          seconds>=3600?"Try again in about "+Math.ceil(seconds/3600)+" hours.":
+          seconds>0?"Try again in about "+Math.ceil(seconds/60)+" minutes.":"Try again later.";
+        showStatus("verdict-warn","warn","Reporting temporarily limited",delay+" Your draft remains here.","alert");
         return;
       }
       if(r.status === 404 || r.status === 501){ showNotLive(); return; }

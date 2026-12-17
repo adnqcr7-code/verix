@@ -4,7 +4,8 @@
 // with verified redacted evidence (api/v1/admin.js) publishes a verdict.
 // See verix-teams/database/DESIGN.md.
 "use strict";
-const crypto = require("crypto");
+const {verify,mac}=require("../../lib/identity");
+const localKey=require("crypto").randomBytes(32);
 const { createStore } = require("../../lib/store");
 const net = require("../../lib/network");
 const { apiHeaders, rateLimit, clientIp } = require("../../lib/security");
@@ -48,6 +49,16 @@ async function handler(req, res) {
     // Never pretend a report was saved when there is nowhere to save it.
     if (store && store.configured === false) return storeUnavailable(res);
 
+    const reporter=verify(req,"session");
+    const secret=process.env.VERIX_SESSION_SECRET || process.env.VERIX_ADMIN_TOKEN ||
+      process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || localKey;
+    const source=mac(secret,"ip:"+ip).slice(0,16);
+    const wait=await store.limits.reserve(source,reporter,value.discord_id);
+    if(wait){
+      res.setHeader("Retry-After",String(wait));
+      return sendError(res,429,"rate limited",{retry_after:wait});
+    }
+
     // Duplicate guard: same account + same evidence already pending ->
     // hand back the existing case instead of queueing a second copy.
     if (value.evidence_url) {
@@ -79,7 +90,8 @@ async function handler(req, res) {
       created_at: now,
       updated_at: now,
       // Abuse triage only — never store the raw IP.
-      source_ip_hash: crypto.createHash("sha256").update(ip).digest("hex").slice(0, 16),
+      source_ip_hash: source,
+      ...(reporter?{reporter_key:reporter}:{}),
     };
     await store.putRecord("reports", caseId, record);
     await store.appendAudit(

@@ -89,6 +89,13 @@ async function handler(req, res) {
       if (report.status !== "pending") return sendError(res, 409, "report not pending");
 
       if (action === "reject") {
+        if(body.confirm_abuse===true){
+          if(!noteOf(body)||noteOf(body).trim().length<12)
+            return sendError(res,400,"Explain the confirmed abuse before pausing reports");
+          await store.limits.pause(report);
+          report.abuse_confirmed=true;
+          await audit(store,"report.abuse_pause",caseId,{signed_in:!!report.reporter_key});
+        }
         report.status = "rejected";
         report.decided_at = now;
         report.updated_at = now;

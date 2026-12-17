@@ -7,7 +7,7 @@ const headers = require("./vercel.json").headers[0].headers;
 for (const key of Object.keys(process.env))
   if (/^(KV_REST_API_|UPSTASH_REDIS_REST_)/.test(key)) delete process.env[key];
 process.env.VERIX_ALLOW_MEMORY_STORE = "1";
-const routes = new Map(["search","v1/lookup","v1/report","v1/appeal"].map(route =>
+const routes = new Map(["discord","search","v1/lookup","v1/report","v1/appeal"].map(route =>
   ["/api/" + route, require("./api/" + route)]));
 const types = {".svg":"image/svg+xml",".html":"text/html",".css":"text/css",".js":"text/javascript",".mjs":"text/javascript"};
 http.createServer((req, res) => {

@@ -43,6 +43,12 @@
     <p><strong>Keep people safe.</strong> Remove private details before sending. Never open a suspicious link to gather evidence.</p>
   </div>
 
+  <section class="discord-login" aria-label="Optional sign-in">
+    <div><strong id="auth-title">Report as a guest</strong>
+    <p id="auth-note" role="status">Discord sign-in is optional. Guests can submit reports.</p></div>
+    <a id="discord-start" href="/api/discord?action=login" hidden>Sign in with Discord</a>
+    <button type="button" id="discord-end" hidden>Sign out</button>
+  </section>
   <div class="form-layout">
     <div class="form-card">
       <form id="report-form" novalidate>

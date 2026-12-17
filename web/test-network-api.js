@@ -26,6 +26,7 @@ function makeStore() {
   const clone = (o) => (o == null ? null : JSON.parse(JSON.stringify(o)));
   return {
     configured: true,
+    limits: require("./lib/report-limits").limits(),
     kind: "memory",
     async getRecord(kind, id) { return clone(data[kind].get(id) || null); },
     async putRecord(kind, id, obj) { data[kind].set(id, clone(obj)); return obj; },

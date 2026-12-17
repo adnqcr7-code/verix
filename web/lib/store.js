@@ -24,6 +24,7 @@ function memoryStore() {
   const audit = [];
   return {
     kind: "memory", configured: true,
+    limits: require("./report-limits").limits(),
     async getRecord(kind, id) {
       return structuredClone(data.get(key(kind, id)).get(id) ?? null);
     },
@@ -70,6 +71,7 @@ function redisStore(url, token, request) {
 
   return {
     kind: "upstash", configured: true,
+    limits: require("./report-limits").limits(command),
     async getRecord(kind, id) {
       const raw = await command("HGET", key(kind, id), id);
       // A corrupt verdict must never be mistaken for a clean lookup.

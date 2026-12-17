@@ -118,7 +118,7 @@ The score is a rule total, not a measured probability. Repeated submissions
 do not raise it. Older reports without scores remain in the queue.
 Review the actual evidence before deciding. No score publishes a verdict.
 
-Rate limits are local to each process. Configure shared edge limits before
+Non-report limits are local to each process. Configure shared edge limits before
 public roll-out. Duplicate URL detection scans stored reports and concurrent
 submissions may race. Plan an atomic index before high-volume use.
 
@@ -126,3 +126,39 @@ Community intake accepts an optional private `perspective` of `recipient`,
 `witness` or `moderator`. It is self-reported and confers no privileges or
 priority. Browser and API checks reject common credential patterns. Reviewers
 still need to examine evidence for private information before publication.
+
+## Discord sign-in and abuse controls
+
+Guest reports remain available. To enable optional login, register the exact
+callback below under OAuth2 redirects in the Discord Developer Portal, replacing
+the sample origin with your canonical HTTPS website origin.
+
+    https://your-site.example/api/discord?action=callback
+
+Set these environment variables on the web server only and redeploy.
+
+- VERIX_ORIGIN is the canonical HTTPS origin, with no path or trailing slash.
+- DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET are the OAuth application credentials.
+  Do not use the bot token.
+- VERIX_SESSION_SECRET is a separate, stable random secret of at least 32 characters.
+  Generate one locally with `openssl rand -hex 32`. Keep it out of source control.
+  Changing it invalidates sessions and changes the keyed quota identifiers.
+
+Use the canonical domain for sign-in. The sign-in control is hidden when OAuth
+is not configured. Only the identify scope is requested. The server discards
+the Discord profile and grant after deriving a keyed reporter identifier.
+The signed HttpOnly cookie expires after 24 hours. Sign-out clears that cookie.
+Reporter status is private and grants no reviewer privileges.
+
+Use an Upstash database supporting EVAL, SET and expiry. Shared fixed windows
+allow 5 valid report attempts per hour and 2 per target per 24 hours per IP
+and separately per signed-in account. Retries count. The existing local
+IP throttle also counts invalid requests. Use a trusted ingress that sets
+the actual client IP. Memory mode is for development only.
+
+An authenticated reviewer can reject with `confirm_abuse: true` and a private
+`note` of 12–1000 characters. This pauses the source IP for one hour, including
+shared users, and any linked reporter account for seven days. Use only for
+confirmed deliberate abuse. Ordinary rejection does not trigger a pause.
+Appeals and lookup remain available. Guests changing networks may evade IP
+limits. Reports never become public based on volume or sign-in alone.
